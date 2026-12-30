@@ -143,6 +143,7 @@ const SKILL_THEME_TAGS: Record<string, string> = {
   'advanced-elicitation': 'Prompt Elicitation',
   'agno-architect': 'Python Multi-agent',
   'avaliador-de-prompt': 'Prompt Review & Scoring',
+  'codebase-diagnosis': 'Codebase & AI Readiness Audit',
   'copywriting-persuasivo': 'Direct Response & Conversion',
   'criador-persona': 'AI Persona Design',
   'debate-entre-experts-tech': 'Multi-expert Decision',

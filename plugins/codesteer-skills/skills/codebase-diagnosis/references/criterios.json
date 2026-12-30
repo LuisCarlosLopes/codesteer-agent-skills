@@ -1,0 +1,81 @@
+{
+  "versao": "2026-12-30",
+  "pesos": { "3": "essencial", "2": "importante", "1": "complementar" },
+  "bases": {
+    "forte": "Experimento controlado ou dano documentado em incidentes",
+    "moderada": "Estudo observacional ou um único experimento limitado",
+    "consenso": "Recomendação de fornecedores ou da engenharia de software, sem medição direta"
+  },
+  "dimensoes": [
+    {
+      "id": "agentes",
+      "titulo": "Prontidão para agentes de IA",
+      "criterios": [
+        { "id": "AG-01", "peso": 3, "base": "moderada", "titulo": "Os comandos de teste, lint e build estão escritos, inclusive o de um teste isolado", "porque": "O agente roda o que está escrito; sem o comando de um teste, roda a suíte inteira ou nada" },
+        { "id": "AG-02", "peso": 2, "base": "consenso", "titulo": "As ferramentas do time encontram o arquivo de instruções", "porque": "Cada ferramenta lê um arquivo diferente e ignora os outros sem avisar" },
+        { "id": "AG-03", "peso": 3, "base": "moderada", "titulo": "As instruções estão corretas e não se contradizem", "porque": "Documentação errada prejudicou modelos mais do que documentação ausente" },
+        { "id": "AG-04", "peso": 1, "base": "moderada", "titulo": "As instruções são específicas deste projeto e curtas", "porque": "Entram em toda sessão; o que é genérico só gasta contexto" },
+        { "id": "AG-05", "peso": 3, "base": "forte", "titulo": "Toda regra sem exceção é imposta por ferramenta", "porque": "Em um experimento, checagem executável elevou o cumprimento de regras de 67% para 88%" },
+        { "id": "AG-06", "peso": 2, "base": "consenso", "titulo": "Limites, armadilhas e definição de pronto estão escritos", "porque": "É o que o agente não consegue deduzir lendo o código" },
+        { "id": "AG-07", "peso": 2, "base": "moderada", "titulo": "Decisões e regras de domínio estão versionadas junto do código", "porque": "Conhecimento que mora em conversa ou wiki não chega ao agente" },
+        { "id": "AG-08", "peso": 1, "base": "consenso", "titulo": "Em monorepo, cada pacote tem instrução e verificação próprias", "porque": "Evita carregar e testar o que não tem relação com a mudança" },
+        { "id": "AG-09", "peso": 2, "base": "moderada", "titulo": "Mudança em instrução, hook, MCP e CI passa por revisão obrigatória", "porque": "Configuração de agente é código executável na máquina do time" }
+      ]
+    },
+    {
+      "id": "arquitetura",
+      "titulo": "Arquitetura",
+      "criterios": [
+        { "id": "AR-01", "peso": 2, "base": "consenso", "titulo": "Há um mapa curto da arquitetura, e ele bate com o código", "porque": "Quem chega gasta mais tempo descobrindo onde mexer do que mexendo" },
+        { "id": "AR-02", "peso": 3, "base": "moderada", "titulo": "O código respeita as camadas que o projeto declarou ou que o framework pressupõe", "porque": "Camada furada faz uma mudança local atravessar o sistema" },
+        { "id": "AR-03", "peso": 3, "base": "consenso", "titulo": "Não há ciclos entre módulos", "porque": "Em um ciclo, nenhuma parte pode ser entendida, testada ou extraída sozinha" },
+        { "id": "AR-04", "peso": 2, "base": "moderada", "titulo": "Os arquivos que mais mudam não concentram responsabilidades demais", "porque": "É onde o custo de cada mudança se repete toda semana" },
+        { "id": "AR-05", "peso": 2, "base": "moderada", "titulo": "Cada regra de negócio mora em um só lugar", "porque": "Cópias divergem, e o defeito precisa ser corrigido várias vezes" },
+        { "id": "AR-06", "peso": 2, "base": "moderada", "titulo": "As fronteiras entre módulos são verificadas por ferramenta", "porque": "Em um benchmark, 13% das saídas de agentes passaram no teste e estavam estruturalmente erradas" },
+        { "id": "AR-07", "peso": 3, "base": "forte", "titulo": "Falhas são tratadas ou propagadas, nunca engolidas", "porque": "92% das falhas catastróficas de cinco sistemas distribuídos vieram de erro mal tratado" },
+        { "id": "AR-08", "peso": 2, "base": "consenso", "titulo": "Estado, dados e configuração têm um dono claro", "porque": "Estado em memória ou banco sem dono quebra com mais de uma instância ou equipe" }
+      ]
+    },
+    {
+      "id": "seguranca",
+      "titulo": "Segurança",
+      "criterios": [
+        { "id": "SE-01", "peso": 3, "base": "forte", "titulo": "Nenhuma credencial na versão atual do repositório", "porque": "Quem lê o repositório, inclusive um agente, ganha o acesso" },
+        { "id": "SE-02", "peso": 3, "base": "forte", "titulo": "Nenhuma credencial no histórico sem revogação comprovada", "porque": "Apagar o arquivo não apaga o commit; 64% dos segredos vazados em 2022 ainda valiam" },
+        { "id": "SE-03", "peso": 2, "base": "moderada", "titulo": "Uma barreira automática impede credencial de entrar no git", "porque": "Sem ela, o vazamento corrigido hoje volta no próximo commit" },
+        { "id": "SE-04", "peso": 3, "base": "forte", "titulo": "Toda operação sensível verifica quem é e se pode", "porque": "Controle de acesso quebrado lidera o OWASP Top 10 de 2025" },
+        { "id": "SE-05", "peso": 3, "base": "forte", "titulo": "Entrada externa não vira consulta, comando, HTML ou caminho", "porque": "Injeção dá ao atacante o acesso que o sistema tem" },
+        { "id": "SE-06", "peso": 2, "base": "consenso", "titulo": "Configuração segura por padrão em aplicação, contêiner e nuvem", "porque": "Debug, TLS desligado e porta aberta chegam à produção por esquecimento" },
+        { "id": "SE-07", "peso": 3, "base": "forte", "titulo": "O CI não entrega segredo a código ou texto de terceiros", "porque": "Foi o vetor de vários ataques de 2025 e 2026" },
+        { "id": "SE-08", "peso": 2, "base": "forte", "titulo": "Dependências e actions entram sob controle", "porque": "Pacote malicioso costuma ser retirado em horas; espera e bloqueio de script evitam a janela" },
+        { "id": "SE-09", "peso": 3, "base": "forte", "titulo": "O agente trabalha com permissão mínima e nada suspeito roda sozinho", "porque": "Hook, tarefa de editor e servidor MCP executam com as permissões de quem abre a pasta" },
+        { "id": "SE-10", "peso": 2, "base": "forte", "titulo": "Nenhum texto lido por agentes carrega instrução hostil ou invisível", "porque": "O agente lê caracteres e comentários que a pessoa não vê" }
+      ]
+    },
+    {
+      "id": "testes",
+      "titulo": "Testes",
+      "criterios": [
+        { "id": "TE-01", "peso": 3, "base": "consenso", "titulo": "Testes automatizados exercitam as regras do negócio", "porque": "É o que permite mudar código, com ou sem agente, sabendo se algo quebrou" },
+        { "id": "TE-02", "peso": 3, "base": "consenso", "titulo": "Os fluxos críticos e os arquivos que mais mudam têm teste", "porque": "É onde uma regressão custa mais" },
+        { "id": "TE-03", "peso": 2, "base": "consenso", "titulo": "Os testes conferem o resultado", "porque": "Teste sem verificação aumenta a cobertura e não detecta erro" },
+        { "id": "TE-04", "peso": 1, "base": "consenso", "titulo": "Nenhum teste desligado sem motivo nem `.only` versionado", "porque": "O time acredita em uma cobertura que não existe" },
+        { "id": "TE-05", "peso": 2, "base": "moderada", "titulo": "Dá para rodar só os testes ligados à mudança, em poucos minutos", "porque": "Em um experimento, rodar os testes certos reduziu regressão silenciosa de 18,8% para 4,8%" },
+        { "id": "TE-06", "peso": 1, "base": "moderada", "titulo": "A suíte não depende de rede, relógio ou ordem", "porque": "Falha aleatória ensina a ignorar falha verdadeira" }
+      ]
+    },
+    {
+      "id": "entrega",
+      "titulo": "Entrega e operação",
+      "criterios": [
+        { "id": "EN-01", "peso": 3, "base": "forte", "titulo": "Do clone ao sistema rodando em poucos passos corretos", "porque": "Montar o ambiente é o maior gargalo medido para agentes" },
+        { "id": "EN-02", "peso": 3, "base": "moderada", "titulo": "Versões de ferramentas e dependências estão travadas", "porque": "Sem isso, o mesmo commit gera resultados diferentes" },
+        { "id": "EN-03", "peso": 3, "base": "moderada", "titulo": "O CI roda os testes em todo PR e falha de verdade", "porque": "Teste que não bloqueia é opcional" },
+        { "id": "EN-04", "peso": 2, "base": "moderada", "titulo": "Lint, formatação e tipos rodam por comando e no CI", "porque": "Dá retorno barato e tira estilo da revisão humana" },
+        { "id": "EN-05", "peso": 2, "base": "moderada", "titulo": "As verificações do CI podem ser repetidas na máquina com o mesmo comando", "porque": "Descobrir a falha só no CI custa uma volta inteira; em PRs de agentes, cada checagem que falha está associada a 15% menos chance de merge" },
+        { "id": "EN-06", "peso": 1, "base": "consenso", "titulo": "As variáveis de ambiente estão documentadas, sem valores reais", "porque": "Evita que alguém peça o `.env` de outra pessoa ou invente um nome" },
+        { "id": "EN-07", "peso": 2, "base": "consenso", "titulo": "Dá para descobrir o que falhou em produção com o que o sistema emite", "porque": "Sem sinal, todo diagnóstico vira tentativa" }
+      ]
+    }
+  ]
+}

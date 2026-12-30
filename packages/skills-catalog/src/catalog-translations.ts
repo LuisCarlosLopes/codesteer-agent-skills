@@ -26,6 +26,12 @@ export const SKILL_TRANSLATIONS_PT_BR: Record<string, SkillTranslationPtBr> = {
     doNotUse:
       'Não usar para: encurtar instruções sem alterar a semântica (use instruction-densifier), criar um prompt do zero sem rascunho ou revisar código.',
   },
+  'codebase-diagnosis': {
+    summary:
+      'Diagnostica um repositório inteiro a partir da pasta dele e entrega um relatório HTML para o time: prontidão para agentes de IA, arquitetura, segurança e credenciais, testes e entrega. Cada falha sai com severidade, evidência em arquivo e linha, correção passo a passo e próximos passos. Quando usar: para auditar um projeto, saber se ele está pronto para agentes ou mostrar ao time o que corrigir primeiro.',
+    doNotUse:
+      'Não usar para: revisar um diff ou pull request, testar um site no ar (use web-security-audit), adequação à LGPD (use lgpd-implementation), debater uma decisão técnica (use debate-entre-experts-tech) ou corrigir as falhas encontradas.',
+  },
   'copywriting-persuasivo': {
     summary:
       'Estrutura textos persuasivos e de resposta direta de alta conversão (PAS, AIDA, BAB, StoryBrand, 4Us) para páginas de vendas, sequências de e-mail, criativos de anúncios e landing pages. Quando usar: para escrever, otimizar, criticar ou reestruturar copy focada em conversão, propostas de valor e headlines.',

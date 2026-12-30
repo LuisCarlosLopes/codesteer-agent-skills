@@ -4,7 +4,7 @@ type: how-to
 title: Primeiros passos na Agent Skill Platform
 status: draft
 created: "2026-09-14"
-updated: "2026-09-14"
+updated: "2026-12-30"
 author: "@luiscarloslopesjr"
 links:
   - id: gd-001
@@ -69,9 +69,11 @@ Uma skill nova **só** nasce em `packages/skills-catalog/skills/<categoria>/<nom
 - [[gd-001-visao-geral-arquitetura]] — mapa mental antes de clonar a árvore
 - [[dec-002-formato-canonico-skill]] — regras que o validador vai recusar no PR
 - [[sys-001-skills-catalog]] — onde as skills vivem e como compilam o registry
+- [[gd-031-projeto-pronto-para-agentes]] — o que qualquer repositório precisa para um agente trabalhar bem nele
 
 ## Histórico
 
 | Versão | Data       | Autor                | Descrição |
 | ------ | ---------- | -------------------- | --------- |
+| 1.0.1  | 2026-12-30 | @luiscarloslopesjr   | Link para o guia de projeto pronto para agentes |
 | 1.0.0  | 2026-09-14 | @luiscarloslopesjr   | Extraída do plano de fases do blueprint ASP |
