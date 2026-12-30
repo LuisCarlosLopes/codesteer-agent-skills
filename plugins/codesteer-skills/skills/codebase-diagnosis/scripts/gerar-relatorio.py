@@ -11,6 +11,7 @@ Sem --out, grava em <repo>/.memory-bank/diagnosis/diagnostico-<repo>-<AAAA-MM-DD
 """
 
 import argparse
+from base64 import b64encode
 from collections import Counter
 from datetime import date
 from html import escape
@@ -22,6 +23,8 @@ import sys
 
 BASE = Path(__file__).resolve().parent.parent
 PASTA_PADRAO = Path(".memory-bank") / "diagnosis"
+# Embutidas no HTML: abrir um relatório interno não pode depender de um servidor de fontes
+FONTES = {"Sora": ("sora", "100 800"), "DM Sans": ("dm-sans", "100 1000"), "JetBrains Mono": ("jetbrains-mono", "100 800")}
 SEVERIDADES = {"critica": "Crítica", "alta": "Alta", "media": "Média", "baixa": "Baixa"}
 STATUS = {"atende": "Atende", "parcial": "Parcial", "nao_atende": "Não atende", "nao_verificado": "Não verificado", "nao_se_aplica": "Não se aplica"}
 CONFIANCA = {"confirmado": "Confirmado no código", "provavel": "Provável", "a_verificar": "A verificar com o time"}
@@ -397,6 +400,19 @@ def diagrama(arq: dict) -> str:
     )
 
 
+def bloco_fontes() -> str:
+    """Return the @font-face rules; a missing file falls back to the system font."""
+    regras = []
+    for familia, (arquivo, pesos) in FONTES.items():
+        caminho = BASE / "assets" / "fontes" / f"{arquivo}.woff2"
+        if not caminho.is_file():
+            print(f"aviso: {caminho.relative_to(BASE)} não encontrado; o relatório usa a fonte do sistema", file=sys.stderr)
+            continue
+        dados = b64encode(caminho.read_bytes()).decode()
+        regras.append(f'@font-face{{font-family:"{familia}";font-weight:{pesos};font-display:swap;src:url(data:font/woff2;base64,{dados}) format("woff2")}}')
+    return "\n".join(regras)
+
+
 def bloco_arquitetura(arq: dict) -> str:
     nomes = {c["id"]: c.get("nome", c["id"]) for c in arq["componentes"]}
     viol = [x for x in arq.get("dependencias", []) if x.get("tipo") == "violacao"]
@@ -457,6 +473,7 @@ def montar(d: dict, catalogo: dict) -> str:
         ),
         "BASES": "".join(f"<li><b>Evidência {e(k)}:</b> {e(v[0].lower() + v[1:])}.</li>" for k, v in catalogo["bases"].items()),
     }
+    valores["FONTES"] = bloco_fontes()
     html = (BASE / "templates" / "relatorio.html").read_text(encoding="utf-8")
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: valores[m.group(1)], html)
 

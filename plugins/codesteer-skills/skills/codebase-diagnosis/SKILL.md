@@ -4,7 +4,7 @@ description: "Diagnostica um repositório inteiro a partir da pasta dele e entre
 license: Apache-2.0
 compatibility: "Minimum agent tier: 2. Requires terminal: yes. Network access: no. Script execution: yes."
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   author: "@luiscarloslopesjr"
   category: architecture
   min-agent-tier: "2"

@@ -11,7 +11,7 @@ description: >
   reviewing a diff or pull request, testing a running website (use web-security-audit), LGPD compliance (use
   lgpd-implementation), debating one technical decision (use debate-entre-experts-tech), or fixing the findings.
 metadata:
-  version: 0.2.0
+  version: 0.3.0
   author: "@luiscarloslopesjr"
   license: Apache-2.0
 compatibility:
