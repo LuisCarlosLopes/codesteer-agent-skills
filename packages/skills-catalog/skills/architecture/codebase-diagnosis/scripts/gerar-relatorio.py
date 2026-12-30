@@ -5,7 +5,9 @@ A validação existe para que o relatório só afirme o que o repositório suste
 citados precisam existir, toda falha crítica ou alta precisa de um próximo passo, e nenhum
 segredo pode aparecer em texto claro. A faixa de cada dimensão é calculada aqui, não opinada.
 
-Uso: python3 gerar-relatorio.py achados.json --repo <repo> --out relatorio.html [--so-validar]
+Uso: python3 gerar-relatorio.py achados.json --repo <repo> [--out relatorio.html] [--so-validar]
+
+Sem --out, grava em <repo>/.memory-bank/diagnosis/diagnostico-<repo>-<AAAA-MM-DD>.html.
 """
 
 import argparse
@@ -19,6 +21,7 @@ import re
 import sys
 
 BASE = Path(__file__).resolve().parent.parent
+PASTA_PADRAO = Path(".memory-bank") / "diagnosis"
 SEVERIDADES = {"critica": "Crítica", "alta": "Alta", "media": "Média", "baixa": "Baixa"}
 STATUS = {"atende": "Atende", "parcial": "Parcial", "nao_atende": "Não atende", "nao_verificado": "Não verificado", "nao_se_aplica": "Não se aplica"}
 CONFIANCA = {"confirmado": "Confirmado no código", "provavel": "Provável", "a_verificar": "A verificar com o time"}
@@ -458,11 +461,36 @@ def montar(d: dict, catalogo: dict) -> str:
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: valores[m.group(1)], html)
 
 
+def destino_padrao(repo: Path) -> Path:
+    """Return the default report path, refusing one that a symlink takes out of the repo."""
+    pasta = repo / PASTA_PADRAO
+    nome = re.sub(r"[^\w.-]+", "-", repo.name).strip("-.") or "projeto"
+    saida = pasta / f"diagnostico-{nome}-{date.today().isoformat()}.html"
+    # Um link simbólico plantado no repositório faria o relatório sobrescrever um arquivo de fora dele
+    for alvo in (saida, saida.with_suffix(".json")):
+        if repo not in alvo.resolve().parents:
+            raise ValueError(f"{alvo.relative_to(repo)} leva para fora do repositório; informe --out")
+    return saida
+
+
+def preparar_pasta(pasta: Path) -> None:
+    """Create the output folder; the default one is born ignored by git."""
+    nova = not pasta.exists()
+    pasta.mkdir(parents=True, exist_ok=True)
+    if pasta.parts[-2:] != PASTA_PADRAO.parts:
+        return
+    if nova:
+        # O relatório descreve falhas abertas; versionar é escolha do time, que pode apagar este arquivo
+        (pasta / ".gitignore").write_text("*\n", encoding="utf-8")
+    elif not (pasta / ".gitignore").exists():
+        print(f"aviso: {pasta} não tem .gitignore próprio; confira se o relatório deve ir para o git", file=sys.stderr)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("achados")
     ap.add_argument("--repo", help="raiz do repositório diagnosticado; sem ela as evidências não são conferidas")
-    ap.add_argument("--out", default="relatorio.html")
+    ap.add_argument("--out", help=f"caminho do HTML; o padrão é <repo>/{PASTA_PADRAO}/diagnostico-<repo>-<data>.html")
     ap.add_argument("--so-validar", action="store_true")
     a = ap.parse_args()
     try:
@@ -483,7 +511,15 @@ def main() -> int:
     for f in calcular_faixas(d, catalogo):
         print(f"{f['titulo']}: {f['nome']}")
     if not a.so_validar:
-        saida = Path(a.out).expanduser().resolve()
+        try:
+            if a.out:
+                saida = Path(a.out).expanduser().resolve()
+            else:
+                saida = destino_padrao(repo) if repo else Path("relatorio.html").resolve()
+            preparar_pasta(saida.parent)
+        except (OSError, ValueError) as erro:
+            print(f"erro no destino: {erro}", file=sys.stderr)
+            return 2
         saida.write_text(montar(d, catalogo), encoding="utf-8")
         # O JSON ao lado permite comparar com o próximo diagnóstico e reaproveitar os ids
         saida.with_suffix(".json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
