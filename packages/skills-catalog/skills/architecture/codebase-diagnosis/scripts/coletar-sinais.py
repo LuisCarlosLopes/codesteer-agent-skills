@@ -39,6 +39,8 @@ CODIGO = {
     ".dart": "Dart", ".ex": "Elixir", ".exs": "Elixir", ".c": "C", ".cc": "C++", ".cpp": "C++", ".h": "C/C++",
     ".sql": "SQL", ".sh": "Shell", ".tf": "Terraform",
 }
+# Relatório anterior desta skill: cita trechos e nomes de segredos do projeto e viraria falso sinal
+RELATORIO_PROPRIO = re.compile(r"\.memory-bank/diagnosis/diagnostico-[^/]+\.(html|json)")
 JS_EXTS = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte")
 GERADO = re.compile(
     r"(^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|uv\.lock|Cargo\.lock|go\.sum|"
@@ -195,6 +197,8 @@ def listar(raiz: Path, git: Git) -> tuple[list[str], set[str]]:
     arquivos = []
     for rel in candidatos:
         if any(p in {"node_modules", "__pycache__", ".venv"} for p in rel.split("/")[:-1]):
+            continue
+        if RELATORIO_PROPRIO.fullmatch(rel):
             continue
         alvo = raiz / rel
         # Link simbólico para fora do repositório não é conteúdo do projeto
