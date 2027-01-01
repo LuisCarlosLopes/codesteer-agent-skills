@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paperclip Plugin Builder"
+  short_description: "Crie, teste e empacote plugins completos para o Paperclip"
+  default_prompt: "Use $paperclip-plugin-builder para criar, testar e empacotar um plugin do Paperclip para o fluxo que eu descrever."
